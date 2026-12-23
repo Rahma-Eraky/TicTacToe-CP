@@ -3,7 +3,6 @@
 // No template code was provided by the instructor; build from scratch per SRS.
 // Single file: tictactoe.cpp | C++11 or higher
 // Compile:      g++ -std=c++11 -Wall -Wextra tictactoe.cpp -o ttt
-// Test compile: g++ -std=c++11 -Wall -Wextra -DRUN_TESTS tictactoe.cpp -o ttt_test
 //
 // Each member writes ONLY inside their Member Start / Member End section.
 
@@ -280,18 +279,11 @@ bool Game::checkGameEnd() {
 void Game::displayResult() const {
 }
 
-#ifndef RUN_TESTS
 int main() {
     Game game;
     game.start();
     return 0;
 }
-#else
-int main() {
-    // TODO Member 4: Section 9 tests (14 tests) go here.
-    return 0;
-}
-#endif
 
 // ============================= Member 4 End =============================
 

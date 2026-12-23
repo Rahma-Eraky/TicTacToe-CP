@@ -17,4 +17,3 @@ Each member writes only inside their `Member N Start / Member N End` section in 
 ## How to run
 g++ -std=c++11 -Wall -Wextra tictactoe.cpp -o ttt && ./ttt
 
-Tests: g++ -std=c++11 -Wall -Wextra -DRUN_TESTS tictactoe.cpp -o ttt_test && ./ttt_test
