@@ -102,6 +102,185 @@ public:
 
 // --- START: MEMBER 4 (Game Flow) ---
 
+static Difficulty gameDifficulty = EASY;
+
+void Game::start() {
+    while (true) {
+        showMenu();
+        if (exitRequested) {
+            cout << "Thank you for playing. Goodbye!" << endl;
+            return;
+        }
+        bool playAgain = true;
+        while (playAgain) {
+            playRound();
+            if (exitRequested) {
+                cout << endl << "Thank you for playing. Goodbye!" << endl;
+                return;
+            }
+            board.display();
+            displayResult();
+            while (true) {
+                cout << "Play again with the same players? (y/n): ";
+                string line;
+                if (!getline(cin, line)) {
+                    cout << endl << "Thank you for playing. Goodbye!" << endl;
+                    exitRequested = true;
+                    return;
+                }
+                istringstream in(line);
+                string answer;
+                string extra;
+                in >> answer;
+                bool single = !(in >> extra);
+                if (single && (answer == "y" || answer == "Y")) {
+                    break;
+                }
+                if (single && (answer == "n" || answer == "N")) {
+                    playAgain = false;
+                    break;
+                }
+                cout << "Invalid choice. Please enter y or n." << endl;
+            }
+        }
+    }
+}
+
+void Game::playRound() {
+    reset();
+    while (true) {
+        board.display();
+        AIPlayer* aiPlayer = dynamic_cast<AIPlayer*>(currentPlayer);
+        if (aiPlayer != nullptr) {
+            handleAIMove(aiPlayer);
+        } else {
+            handleHumanMove(currentPlayer);
+        }
+        if (exitRequested) {
+            return;
+        }
+        if (checkGameEnd()) {
+            return;
+        }
+        switchPlayer();
+    }
+}
+
+void Game::showMenu() {
+    cout << endl;
+    cout << "TIC-TAC-TOE GAME" << endl;
+    cout << "================" << endl;
+    cout << "1. Player vs Player" << endl;
+    cout << "2. Player vs Computer (Easy)" << endl;
+    cout << "3. Player vs Computer (Hard)" << endl;
+    cout << "4. Exit" << endl;
+    while (true) {
+        cout << "Select game mode: ";
+        string line;
+        if (!getline(cin, line)) {
+            cout << endl;
+            exitRequested = true;
+            return;
+        }
+        istringstream in(line);
+        int choice = 0;
+        string extra;
+        if (!(in >> choice) || (in >> extra) || choice < 1 || choice > 4) {
+            cout << "Invalid choice. Please enter a number from 1 to 4." << endl;
+            continue;
+        }
+        if (choice == 4) {
+            exitRequested = true;
+            return;
+        }
+        delete player1;
+        delete player2;
+        player1 = nullptr;
+        player2 = nullptr;
+        currentPlayer = nullptr;
+        winner = nullptr;
+        if (choice == 1) {
+            setupPvP();
+        } else if (choice == 2) {
+            gameDifficulty = EASY;
+            setupPvC(EASY);
+        } else {
+            gameDifficulty = HARD;
+            setupPvC(HARD);
+        }
+        currentPlayer = player1;
+        return;
+    }
+}
+
+void Game::handleHumanMove(Player* player) {
+    int size = board.getSize();
+    while (true) {
+        cout << player->getName() << " (" << player->getSymbol()
+             << "), enter your move (row column): ";
+        int row = -1;
+        int col = -1;
+        player->getMove(row, col);
+        if (row < 0 || row >= size || col < 0 || col >= size) {
+            if (cin.eof()) {
+                exitRequested = true;
+                return;
+            }
+            cout << "Invalid input. Please enter two numbers from 1 to " << size << "." << endl;
+            continue;
+        }
+        if (!board.isValidMove(row, col)) {
+            cout << "That cell is already taken. Please choose another one." << endl;
+            continue;
+        }
+        board.makeMove(row, col, player->getSymbol());
+        return;
+    }
+}
+
+void Game::handleAIMove(AIPlayer* aiPlayer) {
+    int row = -1;
+    int col = -1;
+    if (gameDifficulty == HARD) {
+        aiPlayer->getBestMove(board, row, col);
+    } else {
+        aiPlayer->getRandomMove(board, row, col);
+    }
+    if (board.makeMove(row, col, aiPlayer->getSymbol())) {
+        cout << aiPlayer->getName() << " (" << aiPlayer->getSymbol() << ") played row "
+             << row + 1 << ", column " << col + 1 << "." << endl;
+    }
+}
+
+bool Game::checkGameEnd() {
+    if (board.checkWin(currentPlayer->getSymbol())) {
+        winner = currentPlayer;
+        return true;
+    }
+    if (board.isFull()) {
+        winner = nullptr;
+        return true;
+    }
+    return false;
+}
+
+void Game::displayResult() const {
+    if (winner == nullptr) {
+        cout << "It's a draw!" << endl;
+    } else if (dynamic_cast<AIPlayer*>(winner) != nullptr) {
+        cout << "The computer wins! Better luck next time." << endl;
+    } else {
+        cout << "Congratulations " << winner->getName() << " (" << winner->getSymbol()
+             << "), you win!" << endl;
+    }
+}
+
+int main() {
+    Game game;
+    game.start();
+    return 0;
+}
+
 // --- END: MEMBER 4 (Game Flow) ---
 
 // --- START: MEMBER 5 (AI / Minimax) ---
