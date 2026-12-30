@@ -9,6 +9,7 @@
 using namespace std;
 
 enum Difficulty { EASY, HARD };
+
 // --- START: MEMBER 1 (Board Core) ---
 class Board {
 private:
@@ -106,7 +107,95 @@ public:
             }
         }
     }
+
+    // Check if a player has won
+    bool checkWin(char symbol) const {
+    if (symbol == ' ') {
+        return false;
+    }
+
+    // Check rows
+    for (int row = 0; row < size; row++) {
+
+        bool win = true;
+
+        for (int col = 0; col < size; col++) {
+
+            if (grid[row][col] != symbol) {
+                win = false;
+                break;
+            }
+        }
+
+        if (win) {
+            return true;
+        }
+    }
+
+    // Check columns
+    for (int col = 0; col < size; col++) {
+
+        bool win = true;
+
+        for (int row = 0; row < size; row++) {
+
+            if (grid[row][col] != symbol) {
+                win = false;
+                break;
+            }
+        }
+
+        if (win) {
+            return true;
+        }
+    }
+
+    // Check main diagonal
+    bool mainDiagonal = true;
+    for (int i = 0; i < size; i++) {
+
+        if (grid[i][i] != symbol) {
+            mainDiagonal = false;
+            break;
+        }
+    }
+    if (mainDiagonal) {
+        return true;
+    }
+
+    // Check anti-diagonal
+    bool antiDiagonal = true;
+    for (int i = 0; i < size; i++) {
+
+        if (grid[i][size - 1 - i] != symbol) {
+            antiDiagonal = false;
+            break;
+        }
+    }
+    if (antiDiagonal) {
+        return true;
+    }
+
+    return false;
+    }
+
+
+    bool isFull() const {
+
+    for (int row = 0; row < size; row++) {
+
+        for (int col = 0; col < size; col++) {
+
+            if (grid[row][col] == ' ') {
+                return false;
+            }
+        }
+    }
+
+    return true;
+    }
 };
+
 // --- END: MEMBER 1 (Board Core) ---
 
 class Player {
