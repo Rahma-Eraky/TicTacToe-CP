@@ -9,23 +9,105 @@
 using namespace std;
 
 enum Difficulty { EASY, HARD };
-
+// --- START: MEMBER 1 (Board Core) ---
 class Board {
 private:
-    vector<vector<char>> grid;
     const int size;
+    vector<vector<char>> grid;
 
 public:
-    Board(int size = 3);
-    void display() const;
-    bool isValidMove(int row, int col) const;
-    bool makeMove(int row, int col, char symbol);
-    bool checkWin(char symbol) const;
-    bool isFull() const;
-    char getCell(int row, int col) const;
-    void reset();
-    int getSize() const;
+    Board(int size = 3)
+        : size(size), grid(size, vector<char>(size, ' ')) {
+    }
+
+    void display() const {
+
+        // Print column numbers
+        cout << "    ";
+
+        for (int col = 0; col < size; col++) {
+            cout << col + 1;
+
+            if (col < size - 1) {
+                cout << "   ";
+            }
+        }
+
+        cout << endl;
+
+        // Print rows and their cells
+        for (int row = 0; row < size; row++) {
+            cout << row + 1 << "   ";
+
+            for (int col = 0; col < size; col++) {
+
+                cout << grid[row][col];
+                if (col < size - 1) {
+                    cout << " | ";
+                }
+            }
+            cout << endl;
+
+            // Print separator between rows
+            if (row < size - 1) {
+                cout << "   ";
+
+                for (int col = 0; col < size; col++) {
+                    cout << "---";
+                    if (col < size - 1) {
+                        cout << "+";
+                    }
+                }
+                cout << endl;
+            }
+        }
+    }
+
+    bool isValidMove(int row, int col) const {
+
+        // Check boundaries
+        if (row < 0 || row >= size ||
+            col < 0 || col >= size) {
+            return false;
+        }
+        // Check if the cell is empty
+        return grid[row][col] == ' ';
+    }
+
+    // Place a player's symbol on the board
+    bool makeMove(int row, int col, char symbol) {
+
+        if (!isValidMove(row, col)) {
+            return false;
+        }
+        grid[row][col] = symbol;
+        return true;
+    }
+
+    char getCell(int row, int col) const {
+
+        if (row < 0 || row >= size ||
+            col < 0 || col >= size) {
+            return ' ';
+        }
+        return grid[row][col];
+    }
+
+    int getSize() const {
+        return size;
+    }
+
+    void reset() {
+
+        for (int row = 0; row < size; row++) {
+
+            for (int col = 0; col < size; col++) {
+                grid[row][col] = ' ';
+            }
+        }
+    }
 };
+// --- END: MEMBER 1 (Board Core) ---
 
 class Player {
 private:
@@ -88,9 +170,9 @@ public:
     void reset();
 };
 
-// --- START: MEMBER 1 (Board Core) ---
 
-// --- END: MEMBER 1 (Board Core) ---
+
+
 
 // --- START: MEMBER 2 (Win Check & Players) ---
 
