@@ -197,26 +197,55 @@ public:
 };
 
 // --- END: MEMBER 1 (Board Core) ---
-
+// --- START: MEMBER 2 (Win Check & Players) ---
 class Player {
 private:
     string name;
     char symbol;
 
 public:
-    Player(const string& name, char symbol);
-    virtual ~Player();
-    string getName() const;
-    char getSymbol() const;
-    void setName(const string& name);
+    Player(const string& name, char symbol){
+        this->name = name;
+        this->symbol = symbol;
+    }
+    virtual ~Player(){    
+    }
+    string getName() const{
+        return name;
+    }
+    char getSymbol() const{
+        return symbol;
+    }
+    void setName(const string& name){
+        this->name = name;
+    }
     virtual void getMove(int& row, int& col) = 0;
 };
 
 class HumanPlayer : public Player {
 public:
-    HumanPlayer(const string& name, char symbol);
-    void getMove(int& row, int& col) override;
+    HumanPlayer(const string& name, char symbol) 
+    : Player(name, symbol){    
+    }
+    void getMove(int& row, int& col) override{
+        string line;
+        getline(cin, line);
+
+        istringstream input(line);
+
+        int r,c;
+        string extra;
+        if(!(input >> r >> c) || (input >> extra)){
+            row = -1;
+            col = -1;
+            return;
+        }
+        row = r - 1;
+        col = c - 1;
+    }
 };
+
+// --- END: MEMBER 2 (Win Check & Players) ---
 
 class AIPlayer : public Player {
 private:
@@ -263,9 +292,8 @@ public:
 
 
 
-// --- START: MEMBER 2 (Win Check & Players) ---
 
-// --- END: MEMBER 2 (Win Check & Players) ---
+
 
 // --- START: MEMBER 3 (Human Input & Setup) ---
 
