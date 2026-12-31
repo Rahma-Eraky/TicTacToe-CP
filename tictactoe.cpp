@@ -288,14 +288,72 @@ public:
     void reset();
 };
 
-
-
-
-
-
-
-
 // --- START: MEMBER 3 (Human Input & Setup) ---
+
+Game::Game()
+    : board(),
+      player1(nullptr),
+      player2(nullptr),
+      currentPlayer(nullptr),
+      winner(nullptr),
+      exitRequested(false) {
+    srand(static_cast<unsigned int>(time(nullptr)));
+}
+
+Game::~Game() {
+    if (player1 != nullptr) {
+        delete player1;
+        player1 = nullptr;
+    }
+    if (player2 != nullptr) {
+        delete player2;
+        player2 = nullptr;
+    }
+}
+
+void Game::setupPvP() {
+    string name1;
+    string name2;
+
+    cout << "Enter name for Player 1 (X): ";
+    getline(cin, name1);
+    if (name1.empty()) {
+        name1 = "Player 1";
+    }
+
+    cout << "Enter name for Player 2 (O): ";
+    getline(cin, name2);
+    if (name2.empty()) {
+        name2 = "Player 2";
+    }
+
+    player1 = new HumanPlayer(name1, 'X');
+    player2 = new HumanPlayer(name2, 'O');
+}
+
+void Game::setupPvC(Difficulty difficulty) {
+    string name;
+
+    cout << "Enter your name (X): ";
+    getline(cin, name);
+    if (name.empty()) {
+        name = "Player 1";
+    }
+
+    player1 = new HumanPlayer(name, 'X');
+    player2 = new AIPlayer("Computer", 'O', difficulty);
+}
+
+void Game::switchPlayer() {
+    currentPlayer = (currentPlayer == player1) ? player2 : player1;
+}
+
+void Game::reset() {
+    board.reset();
+    winner = nullptr;
+    currentPlayer = player1;
+}
+
 
 // --- END: MEMBER 3 (Human Input & Setup) ---
 
