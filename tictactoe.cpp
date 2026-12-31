@@ -483,5 +483,102 @@ int main() {
 // --- END: MEMBER 4 (Game Flow) ---
 
 // --- START: MEMBER 5 (AI / Minimax) ---
+AIPlayer::AIPlayer(const string& name, char symbol, Difficulty difficulty)
+    : Player(name, symbol), difficulty(difficulty) {
+}.
+void AIPlayer::getMove(int& row, int& col) {
+    row = -1;                                      
+    col = -1;
+}
+
+void AIPlayer::setDifficulty(Difficulty newDifficulty) {
+    difficulty = newDifficulty;                     
+}
+
+void AIPlayer::getRandomMove(const Board& board, int& row, int& col) const {
+    vector<pair<int, int>> emptyCells;             
+
+    for (int r = 0; r < board.getSize(); r++) {    
+        for (int c = 0; c < board.getSize(); c++) { 
+            if (board.isValidMove(r, c)) {          
+                emptyCells.push_back(make_pair(r, c)); 
+            }
+        }
+    }
+
+    if (emptyCells.empty()) {
+        row = -1;                                  
+        col = -1;
+        return;
+    }
+
+    int index = rand() % static_cast<int>(emptyCells.size()); 
+    row = emptyCells[index].first;                 
+    col = emptyCells[index].second;                
+
+void AIPlayer::getBestMove(Board& board, int& row, int& col) const {
+    int bestScore = -1000;                         
+    row = -1;                                       
+    col = -1;
+
+    for (int r = 0; r < board.getSize(); r++) {     
+        for (int c = 0; c < board.getSize(); c++) { 
+            if (!board.isValidMove(r, c)) {         
+                continue;                          
+            }
+
+            Board next = board;                    
+            next.makeMove(r, c, getSymbol());       
+            int score = minimax(next, false);      
+            
+            if (score > bestScore) {              
+                bestScore = score;                  
+                row = r;                            
+                col = c;                           
+            }
+        }
+    }
+}
+
+int AIPlayer::evaluateBoard(const Board& board) const {
+    char opponent = (getSymbol() == 'O') ? 'X' : 'O'; 
+    if (board.checkWin(getSymbol())) {              
+        return 10;
+    }
+    if (board.checkWin(opponent)) {                 
+        return -10;
+    }
+    return 0;
+}
+
+int AIPlayer::minimax(const Board& board, bool isMaximizing) const {
+    int score = evaluateBoard(board);               
+    if (score != 0 || board.isFull()) {            
+        return score;                               
+    }
+
+    char opponent = (getSymbol() == 'O') ? 'X' : 'O';
+    char symbol = isMaximizing ? getSymbol() : opponent; 
+    int bestScore = isMaximizing ? -1000 : 1000;   
+    for (int r = 0; r < board.getSize(); r++) {     
+        for (int c = 0; c < board.getSize(); c++) { 
+            if (!board.isValidMove(r, c)) {         
+                continue;                          
+            }
+
+            Board next = board;                    
+            next.makeMove(r, c, symbol);            
+            int result = minimax(next, !isMaximizing); 
+
+            if (isMaximizing && result > bestScore) {  
+                bestScore = result;
+            }
+            if (!isMaximizing && result < bestScore) { 
+                bestScore = result;
+            }
+        }
+    }
+
+    return bestScore;                               
 
 // --- END: MEMBER 5 (AI / Minimax) ---
