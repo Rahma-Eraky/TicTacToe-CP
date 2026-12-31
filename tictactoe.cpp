@@ -485,7 +485,7 @@ int main() {
 // --- START: MEMBER 5 (AI / Minimax) ---
 AIPlayer::AIPlayer(const string& name, char symbol, Difficulty difficulty)
     : Player(name, symbol), difficulty(difficulty) {
-}.
+}
 void AIPlayer::getMove(int& row, int& col) {
     row = -1;                                      
     col = -1;
@@ -515,6 +515,8 @@ void AIPlayer::getRandomMove(const Board& board, int& row, int& col) const {
     int index = rand() % static_cast<int>(emptyCells.size()); 
     row = emptyCells[index].first;                 
     col = emptyCells[index].second;                
+
+}
 
 void AIPlayer::getBestMove(Board& board, int& row, int& col) const {
     int bestScore = -1000;                         
@@ -580,5 +582,7 @@ int AIPlayer::minimax(const Board& board, bool isMaximizing) const {
     }
 
     return bestScore;                               
+
+}
 
 // --- END: MEMBER 5 (AI / Minimax) ---
